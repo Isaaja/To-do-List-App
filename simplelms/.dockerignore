@@ -1,0 +1,17 @@
+*.pyc
+__pycache__
+db.sqlite3
+*.sqlite3
+.git
+.gitignore
+.vscode
+.idea
+*.md
+env_django
+venv
+.env
+*.log
+*.pot
+*.swp
+.DS_Store
+

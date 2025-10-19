@@ -1,0 +1,111 @@
+{% extends 'todo/base.html' %}
+
+{% block title %}My Todos - Todo App{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h2><i class="fas fa-tasks"></i> My Todo List</h2>
+            </div>
+            <div class="col-md-6 text-end">
+                <a href="{% url 'todo_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add New Todo
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter and Search Form -->
+        <form method="get" class="row g-3 mb-4">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search todos..." value="{{ search_query|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-control">
+                    <option value="">All Status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="priority" class="form-control">
+                    <option value="">All Priorities</option>
+                    <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+                    <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+                    <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100">
+                    <i class="fas fa-filter"></i> Filter
+                </button>
+            </div>
+        </form>
+
+        <!-- Todo List -->
+        {% if todos %}
+            <div class="list-group">
+                {% for todo in todos %}
+                    <div class="list-group-item todo-item priority-{{ todo.priority }} {% if todo.completed %}completed-todo{% endif %}">
+                        <div class="row align-items-center">
+                            <div class="col-md-1 text-center">
+                                <a href="{% url 'todo_toggle_complete' todo.pk %}" class="btn btn-sm {% if todo.completed %}btn-success{% else %}btn-outline-secondary{% endif %}">
+                                    <i class="fas fa-{% if todo.completed %}check-circle{% else %}circle{% endif %}"></i>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="mb-1">
+                                    <a href="{% url 'todo_detail' todo.pk %}" class="text-decoration-none text-dark">
+                                        {{ todo.title }}
+                                    </a>
+                                </h5>
+                                {% if todo.description %}
+                                    <p class="mb-1 text-muted small">{{ todo.description|truncatewords:15 }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-2 text-center">
+                                <span class="badge badge-priority-{{ todo.priority }}">
+                                    {{ todo.get_priority_display }}
+                                </span>
+                                <br>
+                                <span class="badge bg-info mt-1">
+                                    {{ todo.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="col-md-2 text-center small text-muted">
+                                {% if todo.due_date %}
+                                    <i class="fas fa-calendar"></i> {{ todo.due_date|date:"M d, Y" }}
+                                {% else %}
+                                    No due date
+                                {% endif %}
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'todo_update' todo.pk %}" class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'todo_delete' todo.pk %}" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-5x text-muted mb-3"></i>
+                <h4 class="text-muted">No todos found</h4>
+                <p class="text-muted">Create your first todo to get started!</p>
+                <a href="{% url 'todo_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Todo
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
